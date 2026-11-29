@@ -123,3 +123,54 @@ Angular packages were updated to version 22.2.6.
 ## Repository
 
 https://github.com/Thoren-M/Design-Studio-Project
+
+## Milestone 3: MongoDB Atlas setup
+
+The shared Express backend supports MongoDB Atlas through MONGODB_URI.
+All three components use the same database connection.
+
+1. Obtain a database user and cluster connection string from the project owner.
+2. Have your current public IP added to the Atlas IP Access List.
+3. Create a `.env` file in this application folder, beside `package.json`.
+4. Add your connection string:
+
+```dotenv
+MONGODB_URI=mongodb+srv://USERNAME:ENCODED_PASSWORD@CLUSTER_HOST/studynest
+```
+
+Replace all placeholders with your Atlas connection details.
+URL-encode special characters in the username or password.
+Never commit `.env`, passwords, or connection strings containing credentials.
+
+Start the backend from this application folder:
+
+```powershell
+npm ci --prefix server
+node server/server.js
+```
+
+In a separate terminal, start the frontend from the same folder:
+
+```powershell
+npm ci
+npx ng serve --port 4200
+```
+
+Open http://localhost:4200.
+
+Atlas collections:
+- materials: Content Library
+- cards: Flashcards
+- assignments: Assignment Manager
+
+Without MONGODB_URI, the backend falls back to the local MongoDB database.
+Use the Atlas configuration for Milestone 3 verification.
+
+## Milestone 3 verification so far
+
+- Content Library search tested by title, course, and notes.
+- Required-field validation and backend error recovery tested.
+- Shared navigation tested across all three components.
+- Creation, updates, and deletion verified directly in Atlas for all three components.
+
+Third-party API integration and final report/video preparation remain pending.
