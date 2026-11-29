@@ -11,10 +11,79 @@
     <p class="error" role="alert">{{ errorMessage() }}</p>
   }
 
+  <section aria-labelledby="audio-heading">
+    <h3 id="audio-heading">Audio to Study Notes</h3>
+    <p>
+      Transcribe a recording with Gemini, review the text,
+      and add it to your notes.
+    </p>
+    <p>
+      Your recording is sent to Google for transcription.
+      Supported formats: MP3, WAV, FLAC, OGG, WebM, and M4A.
+      Maximum size: 10 MB.
+    </p>
+
+    <label for="audio-file">Choose an audio recording</label>
+    <input
+      id="audio-file"
+      type="file"
+      accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/flac,audio/ogg,audio/webm,audio/mp4,audio/x-m4a"
+      (change)="selectAudio($event)"
+      [disabled]="busy()"
+    >
+
+    @if (selectedAudio(); as file) {
+      <p>Selected recording: {{ file.name }}</p>
+    }
+
+    <div class="form-actions">
+      <button
+        type="button"
+        (click)="transcribeAudio()"
+        [disabled]="!selectedAudio() || busy()"
+      >
+        {{ transcribing() ? 'Transcribing...' : 'Transcribe Audio' }}
+      </button>
+    </div>
+
+    @if (transcribing()) {
+      <p role="status">Transcribing your recording. Please wait...</p>
+    }
+
+    @if (transcriptionError()) {
+      <p class="error" role="alert">{{ transcriptionError() }}</p>
+    }
+
+    @if (transcriptionMessage()) {
+      <p class="success" role="status">{{ transcriptionMessage() }}</p>
+    }
+
+    @if (transcript()) {
+      <label for="audio-transcript">Review Transcript</label>
+      <textarea
+        id="audio-transcript"
+        rows="6"
+        [value]="transcript()"
+        (input)="updateTranscript($event)"
+        [disabled]="busy()"
+      ></textarea>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          (click)="addTranscriptToNotes()"
+          [disabled]="busy() || !transcript().trim()"
+        >
+          Add Transcript to Notes
+        </button>
+      </div>
+    }
+  </section>
+
   <h3>{{ editingId() ? 'Edit Material' : 'Add Material' }}</h3>
 
   <form [formGroup]="contentLibraryForm" (ngSubmit)="onSubmit()">
-    <fieldset [disabled]="saving() || deletingId() !== null">
+    <fieldset [disabled]="busy()">
       <div>
         <label for="title">Material Title</label>
         <input
@@ -107,7 +176,7 @@
         <button
           type="button"
           (click)="loadMaterials()"
-          [disabled]="loading() || saving() || deletingId() !== null"
+          [disabled]="loading() || busy()"
         >
           Refresh Materials
         </button>
@@ -133,7 +202,7 @@
             <button
               type="button"
               (click)="editMaterial(material)"
-              [disabled]="saving() || deletingId() !== null"
+              [disabled]="busy()"
               [attr.aria-label]="'Edit ' + material.title"
             >
               Edit
@@ -143,7 +212,7 @@
               type="button"
               class="delete-button"
               (click)="deleteMaterial(material)"
-              [disabled]="saving() || deletingId() !== null"
+              [disabled]="busy()"
               [attr.aria-label]="'Delete ' + material.title"
             >
               {{
@@ -158,7 +227,10 @@
         @if (materials().length === 0) {
           <p>No materials saved yet. Add your first material above.</p>
         } @else {
-          <p>No materials match your search. Try another term or clear the search.</p>
+          <p>
+            No materials match your search.
+            Try another term or clear the search.
+          </p>
         }
       }
     }
